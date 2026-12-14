@@ -31,6 +31,7 @@ select{width:100%;padding:9px 11px;border-radius:12px;border:1px solid var(--lin
 .top{display:grid;grid-template-columns:minmax(260px,1fr) 2fr;gap:16px}
 .top.nogrid{grid-template-columns:1fr}
 .viz{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.viz.wide{grid-template-columns:1fr;max-width:940px;gap:22px}
 svg{width:100%;height:auto;display:block;border-radius:12px;background:rgba(255,255,255,.015)}
 .badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .b{padding:3px 8px;border-radius:999px;font-size:12px;border:1px solid var(--line);color:var(--muted)}
@@ -117,25 +118,28 @@ const DATA = /*__DATA__*/null;
       pts=[...Array(d.n_nodes)].map((_,i)=>[ox+(i%d.cols)*cell, oy+Math.floor(i/d.cols)*cell]);
       return {pts,W,H,r:Math.min(cell*0.36,20)}; }
     if(d.kind==="chain"){ const W=360,H=110,pad=26, step=(W-2*pad)/(d.n_nodes-1); pts=[...Array(d.n_nodes)].map((_,i)=>[pad+i*step,44]); return {pts,W,H,r:18}; }
+    if(d.bg){ const W=d.bgW,H=d.bgH; pts=d.pos.map(([x,y])=>[x*W,y*H]); return {pts,W,H,r:20,bg:true}; }
     const W=440,H=330,pad=48; pts=d.pos.map(([x,y])=>[pad+x*(W-2*pad), 30+y*(H-80)]); return {pts,W,H,r:16};
   }
   const NS="http://www.w3.org/2000/svg";
   function el(tag,attrs,parent){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
 
   function drawGraph(svg,d,ex,set){
-    const L=layout(d); svg.setAttribute("viewBox",`0 0 ${L.W} ${L.H}`); svg.innerHTML="";
+    const L=layout(d), m=L.bg?L.r+14:0; svg.setAttribute("viewBox",`${-m} ${-m} ${L.W+2*m} ${L.H+2*m}`); svg.innerHTML="";
     const pmax=Math.max(...ex.probs), inS=new Set(set.nodes);
+    if(L.bg) el("image",{href:d.bg,x:0,y:0,width:L.W,height:L.H,opacity:0.5,preserveAspectRatio:"none"},svg);
+    const fs=L.bg?15:12, sw=L.bg?1.6:1;
     d.edges.forEach(([a,b])=>{ const both=inS.has(a)&&inS.has(b);
-      el("line",{x1:L.pts[a][0],y1:L.pts[a][1],x2:L.pts[b][0],y2:L.pts[b][1],stroke:both?"rgba(126,231,135,.55)":"rgba(255,255,255,.13)","stroke-width":both?3:1.5},svg); });
+      el("line",{x1:L.pts[a][0],y1:L.pts[a][1],x2:L.pts[b][0],y2:L.pts[b][1],stroke:both?"rgba(126,231,135,.8)":(L.bg?"rgba(20,30,50,.55)":"rgba(255,255,255,.13)"),"stroke-width":(both?3:1.5)*(L.bg?2:1)},svg); });
     L.pts.forEach(([x,y],i)=>{
       const p=ex.probs[i], g=el("g",{},svg);
-      if(inS.has(i)) el("circle",{cx:x,cy:y,r:L.r+4,fill:"rgba(126,231,135,.14)",stroke:"#7ee787","stroke-width":3},g);
+      if(inS.has(i)) el("circle",{cx:x,cy:y,r:L.r+4*sw,fill:"rgba(126,231,135,.14)",stroke:"#7ee787","stroke-width":3*sw},g);
       el("circle",{cx:x,cy:y,r:L.r,fill:"#111a2b"},g);
       el("circle",{cx:x,cy:y,r:L.r,fill:`rgba(255,209,102,${(0.06+0.94*Math.sqrt(p/pmax)).toFixed(3)})`,stroke:"rgba(255,255,255,.18)"},g);
-      if(i===ex.y) el("circle",{cx:x,cy:y,r:L.r+8,fill:"none",stroke:"#fff","stroke-width":1.8,"stroke-dasharray":"4 3"},g);
+      if(i===ex.y) el("circle",{cx:x,cy:y,r:L.r+8*sw,fill:"none",stroke:"#fff","stroke-width":1.8*sw,"stroke-dasharray":`${4*sw} ${3*sw}`},g);
       const t=el("title",{},g); t.textContent=`${d.labels[i]}: p=${p.toFixed(4)}${inS.has(i)?" · in set":""}${i===ex.y?" · TRUE":""}`;
       if(d.kind!=="grid"||d.n_nodes<=20){ const short=d.kind==="chain"?d.labels[i].replace("quality ",""):d.kind==="grid"?"":d.labels[i];
-        if(short){ const tx=el("text",{x,y:y+L.r+(i===ex.y?22:17),"text-anchor":"middle","font-size":12,fill:"#c9d6ee",stroke:"#0d1525","stroke-width":4,"paint-order":"stroke"},g); tx.textContent=short; } }
+        if(short){ const tx=el("text",{x,y:y+L.r+(i===ex.y?fs*1.8:fs*1.4),"text-anchor":"middle","font-size":fs,fill:"#c9d6ee",stroke:"#0d1525","stroke-width":fs/3,"paint-order":"stroke"},g); tx.textContent=short; } }
     });
     if(d.kind==="grid"&&d.rowLabels){ d.rowLabels.forEach((s,r)=>{ const t=el("text",{x:L.pts[r*d.cols][0]-L.r-8,y:L.pts[r*d.cols][1]+4,"text-anchor":"end","font-size":12,fill:"#9fb1d1"},svg); t.textContent=s; });
       d.colLabels.forEach((s,c)=>{ const t=el("text",{x:L.pts[c][0],y:L.pts[c][1]-L.r-8,"text-anchor":"middle","font-size":11,fill:"#9fb1d1"},svg); t.textContent="★"+s; }); }
@@ -167,7 +171,7 @@ const DATA = /*__DATA__*/null;
     const order=[...ex.probs.keys()].sort((a,b)=>ex.probs[b]-ex.probs[a]); const shown=d.n_nodes>15?order.slice(0,10):[...ex.probs.keys()];
     $("probNote").textContent=d.n_nodes>15?"Top 10 of 100 labels.":"All labels.";
     $("bars").innerHTML=shown.map(i=>`<div class="bar${i===ex.y?" true":""}"><span>${d.labels[i]}${i===ex.y?" ✓":""}</span><span class="t"><i style="width:${(ex.probs[i]/ex.probs[top]*100).toFixed(1)}%"></i></span><span>${(ex.probs[i]*100).toFixed(1)}%</span></div>`).join("");
-    $("viz").innerHTML="";
+    $("viz").innerHTML=""; $("viz").classList.toggle("wide",!!d.bg);
     VARIANTS.forEach(v=>{ const m=v.k(st.base), s=ex.sets[m][st.alpha], cov=s.nodes.includes(ex.y);
       const p=document.createElement("div"); p.innerHTML=`<h3 class="${v.ours?"ours":""}">${v.name}</h3><p class="small">${v.note}</p>`;
       const svg=document.createElementNS(NS,"svg"); p.appendChild(svg); drawGraph(svg,d,ex,s);

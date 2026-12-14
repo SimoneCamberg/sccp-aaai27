@@ -17,6 +17,13 @@ Standard conformal prediction scores such as LAC or APS ignore the structure and
 often return fragmented sets. Repairing them afterwards with a convex hull keeps
 the sets contiguous, but breaks the calibration, so coverage and set size grow.
 
+<p align="center"><img src="paper/fig1_graph_on_cabin.svg" alt="Driver gaze zones as a graph on the vehicle cabin" width="760"></p>
+
+*Figure 1 of the paper: driver gaze zones v1–v8 as a label graph on the vehicle
+cabin, with predicted probabilities. Set 1 and Set 2 are separate high-probability
+regions, so their union is not convex; Set 3 also contains the labels in between
+and is geodesically convex.*
+
 The paper models the label space as a graph and asks for coverage validity,
 geodesic convexity, nestedness and efficiency at the same time. It shows that
 all threshold sets of a score are geodesically convex exactly when the score is
@@ -39,7 +46,9 @@ commands are run from the repository root (scripts change into it themselves).
 ```
 sccp-aaai27/
 ├── README.md · requirements.txt
-├── paper/SCCP_AAAI2027_extended.pdf   # extended version (main paper + appendix)
+├── paper/
+│   ├── SCCP_AAAI2027_extended.pdf     # extended version (main paper + appendix)
+│   └── fig1_graph_on_cabin.svg        # Figure 1 (gaze graph on the vehicle cabin)
 │
 ├── sccp/                              # core library
 │   ├── graph_utils_source.py          # label graphs (grid, ordinal chain, gaze zones), geodesic hull
@@ -66,6 +75,7 @@ sccp-aaai27/
 │   ├── index.html                     # open in a browser (self-contained)
 │   ├── export_examples.py             # regenerates examples.json + index.html
 │   ├── template.html · examples.json
+│   └── assets/gaze_cabin.jpg          # cabin background for the GAZE view
 │
 ├── data/                              # WINE included; GAZE + RUNWAY not included (see data/*/README.md)
 ├── nn_output/                         # MLP outputs, 4 datasets × seeds 42–51 (GAZE: probabilities + labels only)

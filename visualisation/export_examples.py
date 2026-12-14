@@ -35,9 +35,13 @@ META = {
         title="GAZE (driver gaze zones)", kind="custom",
         labels=["right shoulder", "right mirror", "inner mirror", "left mirror",
                 "left shoulder", "front", "center console", "speedometer"],
-        pos=[[0.96, 0.62], [0.84, 0.34], [0.64, 0.12], [0.05, 0.34],
-             [0.2, 0.62], [0.44, 0.38], [0.66, 0.8], [0.36, 0.8]],
-        note="8 gaze zones in the cabin; edges = physically adjacent zones."),
+        # positions of v1..v8 in Figure 1 of the paper (paper/fig1_graph_on_cabin.svg), as
+        # fractions of the cabin image; class index <- figure node: 0<-v6, 1<-v5, 2<-v4,
+        # 3<-v1, 4<-v2, 5<-v3, 6<-v7, 7<-v8 (identical graph topology)
+        pos=[[0.961, 0.324], [0.910, 0.553], [0.586, 0.167], [0.050, 0.376],
+             [0.072, 0.622], [0.362, 0.324], [0.586, 0.800], [0.375, 0.706]],
+        bg="assets/gaze_cabin.jpg",
+        note="8 gaze zones on the vehicle cabin (Figure 1 of the paper); edges = adjacent zones."),
     "wine": dict(
         title="Wine Quality", kind="chain",
         labels=[f"quality {q}" for q in range(3, 9)],
@@ -149,6 +153,13 @@ def main():
                         "convex": bool(R._is_convex(s, graph)),
                     }
             examples.append(ex)
+        if "bg" in meta:  # embed background image so index.html stays self-contained
+            import base64
+            from PIL import Image
+            bgp = Path(__file__).parent / meta["bg"]
+            w, h = Image.open(bgp).size
+            meta = dict(meta, bg="data:image/jpeg;base64," + base64.b64encode(bgp.read_bytes()).decode(),
+                        bgW=w, bgH=h)
         entry = dict(meta, n_nodes=len(nodes), edges=edges, examples=examples,
                      test_accuracy=round(float(z["test_accuracy"][0]), 4),
                      results=results_table(ds))
