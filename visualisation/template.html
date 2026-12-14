@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>SCCP: real prediction sets per dataset</title>
+<style>
+:root{--ink:#eef3ff;--muted:#9fb1d1;--accent:#ffd166;--good:#7ee787;--bad:#ff7b72;--warn:#d28cff;--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#08101d,#101827);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;min-height:100vh}
+.wrap{display:grid;grid-template-columns:340px 1fr;gap:16px;padding:16px}
+.sidebar,.panel{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:18px}
+.sidebar{padding:16px;align-self:start;position:sticky;top:16px}
+.panel{padding:14px}
+h1{font-size:21px;margin:0 0 6px}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:18px 0 8px}
+h3{font-size:14px;margin:0 0 2px}
+p{margin:6px 0}
+.small{font-size:12px;color:var(--muted)}
+select{width:100%;padding:9px 11px;border-radius:12px;border:1px solid var(--line);background:#0f1728;color:var(--ink);font:inherit}
+.seg{display:flex;gap:6px}
+.seg button,.ex button{flex:1;padding:8px 6px;border-radius:10px;border:1px solid var(--line);background:#0f1728;color:var(--muted);cursor:pointer;font:inherit;font-size:12px}
+.seg button.on,.ex button.on{background:rgba(255,209,102,.14);border-color:rgba(255,209,102,.6);color:var(--ink)}
+.ex{display:grid;gap:6px}
+.ex button{text-align:left;display:flex;justify-content:space-between;gap:8px}
+.ex button .tag{color:var(--muted)}
+.card{padding:10px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:13px}
+.kv span:nth-child(odd){color:var(--muted)}
+.main{display:grid;gap:16px;align-content:start}
+.top{display:grid;grid-template-columns:minmax(260px,1fr) 2fr;gap:16px}
+.top.nogrid{grid-template-columns:1fr}
+.viz{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+svg{width:100%;height:auto;display:block;border-radius:12px;background:rgba(255,255,255,.015)}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.b{padding:3px 8px;border-radius:999px;font-size:12px;border:1px solid var(--line);color:var(--muted)}
+.b.ok{color:var(--good);border-color:rgba(126,231,135,.4)}
+.b.no{color:var(--bad);border-color:rgba(255,123,114,.4)}
+.ours{color:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:600}
+tr.sel td{background:rgba(255,209,102,.07)}
+.bars{display:grid;gap:4px;font-size:12px}
+.bar{display:grid;grid-template-columns:120px 1fr 48px;gap:8px;align-items:center}
+.bar .t{height:10px;border-radius:6px;background:rgba(255,255,255,.06);overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--accent)}
+.bar.true span:first-child{color:var(--ink);font-weight:700}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:50%;display:inline-block}
+@media (max-width:1150px){.wrap{grid-template-columns:1fr}.sidebar{position:static}.viz,.top{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside class="sidebar">
+    <h1>SCCP: real examples</h1>
+    <p class="small">Prediction sets of real test points for the camera-ready version (after the rebuttal): calibrated MLP, seed <span id="seed"></span>, calibration scores from <span class="mono">RESULTS_CR</span>. Each panel compares the base score, the same score with a post-hoc geodesic convex hull, and the SCCP closure.</p>
+    <h2>Dataset</h2>
+    <select id="ds"></select>
+    <p class="small" id="dsNote"></p>
+    <h2>Example (test point)</h2>
+    <div class="ex" id="ex"></div>
+    <h2>Base score</h2>
+    <div class="seg" id="base"></div>
+    <h2>Coverage level 1−α</h2>
+    <div class="seg" id="alpha"></div>
+    <h2>Selected sample</h2>
+    <div class="card kv" id="sample"></div>
+  </aside>
+  <main class="main">
+    <div class="top" id="top">
+      <div class="panel" id="scatterPanel"><h3>Feature space (2D bimodal)</h3><p class="small">400 test points, coloured by true grid row. Rings = the exported examples; filled = selected.</p><svg id="scatter" viewBox="0 0 320 320"></svg></div>
+      <div class="panel"><h3>Predicted probabilities</h3><p class="small" id="probNote"></p><div class="bars" id="bars"></div></div>
+    </div>
+    <div class="panel">
+      <div class="legend">
+        <span><i class="sw" style="background:rgba(255,209,102,.85)"></i>p(y|x) (opacity)</span>
+        <span><i class="sw" style="border:3px solid #7ee787"></i>in prediction set</span>
+        <span><i class="sw" style="border:2px dashed #fff"></i>true label</span>
+      </div>
+      <div class="viz" id="viz" style="margin-top:12px"></div>
+    </div>
+    <div class="panel">
+      <h3>Camera-ready results: <span id="resTitle"></span></h3>
+      <p class="small">Mean over 10 seeds from <span class="mono">RESULTS_CR/*_results.json</span>. The highlighted row is the variant whose prediction set is shown above for this sample.</p>
+      <table id="res"></table>
+    </div>
+  </main>
+</div>
+<script>
+const DATA = /*__DATA__*/null;
+(() => {
+  const $ = id => document.getElementById(id);
+  const BASES = [["lac","LAC"],["aps","APS"],["oaps","O-APS"]];
+  const VARIANTS = [
+    {k:b=>b, name:"Base score", note:"Threshold on the base non-conformity score."},
+    {k:b=>b+"_hull", name:"Base + convex hull", note:"Post-hoc geodesic convex hull of the base set."},
+    {k:b=>"fuzzy_"+b, name:"SCCP (ours)", note:"Closure of the base score, calibrated directly.", ours:true},
+  ];
+  const st = {ds:Object.keys(DATA.datasets)[0], ex:0, base:"aps", alpha:"0.1"};
+  $("seed").textContent = DATA.seed;
+  const NAMES = {"2d_bimodal":"2D bimodal","gaze":"GAZE","wine":"Wine","runway":"RUNWAY"};
+
+  Object.entries(DATA.datasets).forEach(([k,d]) => { const o=document.createElement("option"); o.value=k; o.textContent=d.title; $("ds").appendChild(o); });
+  $("ds").onchange = e => { st.ds=e.target.value; st.ex=0; render(); };
+  BASES.forEach(([k,n]) => { const b=document.createElement("button"); b.textContent=n; b.dataset.k=k; b.onclick=()=>{st.base=k;render();}; $("base").appendChild(b); });
+  DATA.alphas.forEach(a => { const b=document.createElement("button"); b.textContent=(1-a).toFixed(2); b.dataset.k=String(a); b.onclick=()=>{st.alpha=String(a);render();}; $("alpha").appendChild(b); });
+
+  function layout(d){
+    let pts;
+    if(d.kind==="grid"){ const W=360,H=d.rows<5?220:300, padL=d.rowLabels?62:30, padR=32, padT=d.colLabels?46:30, padB=32;
+      const cell=Math.min((W-padL-padR)/(d.cols-1),(H-padT-padB)/(d.rows-1));
+      const ox=padL+((W-padL-padR)-cell*(d.cols-1))/2, oy=padT+((H-padT-padB)-cell*(d.rows-1))/2;
+      pts=[...Array(d.n_nodes)].map((_,i)=>[ox+(i%d.cols)*cell, oy+Math.floor(i/d.cols)*cell]);
+      return {pts,W,H,r:Math.min(cell*0.36,20)}; }
+    if(d.kind==="chain"){ const W=360,H=110,pad=26, step=(W-2*pad)/(d.n_nodes-1); pts=[...Array(d.n_nodes)].map((_,i)=>[pad+i*step,44]); return {pts,W,H,r:18}; }
+    const W=440,H=330,pad=48; pts=d.pos.map(([x,y])=>[pad+x*(W-2*pad), 30+y*(H-80)]); return {pts,W,H,r:16};
+  }
+  const NS="http://www.w3.org/2000/svg";
+  function el(tag,attrs,parent){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
+
+  function drawGraph(svg,d,ex,set){
+    const L=layout(d); svg.setAttribute("viewBox",`0 0 ${L.W} ${L.H}`); svg.innerHTML="";
+    const pmax=Math.max(...ex.probs), inS=new Set(set.nodes);
+    d.edges.forEach(([a,b])=>{ const both=inS.has(a)&&inS.has(b);
+      el("line",{x1:L.pts[a][0],y1:L.pts[a][1],x2:L.pts[b][0],y2:L.pts[b][1],stroke:both?"rgba(126,231,135,.55)":"rgba(255,255,255,.13)","stroke-width":both?3:1.5},svg); });
+    L.pts.forEach(([x,y],i)=>{
+      const p=ex.probs[i], g=el("g",{},svg);
+      if(inS.has(i)) el("circle",{cx:x,cy:y,r:L.r+4,fill:"rgba(126,231,135,.14)",stroke:"#7ee787","stroke-width":3},g);
+      el("circle",{cx:x,cy:y,r:L.r,fill:"#111a2b"},g);
+      el("circle",{cx:x,cy:y,r:L.r,fill:`rgba(255,209,102,${(0.06+0.94*Math.sqrt(p/pmax)).toFixed(3)})`,stroke:"rgba(255,255,255,.18)"},g);
+      if(i===ex.y) el("circle",{cx:x,cy:y,r:L.r+8,fill:"none",stroke:"#fff","stroke-width":1.8,"stroke-dasharray":"4 3"},g);
+      const t=el("title",{},g); t.textContent=`${d.labels[i]}: p=${p.toFixed(4)}${inS.has(i)?" · in set":""}${i===ex.y?" · TRUE":""}`;
+      if(d.kind!=="grid"||d.n_nodes<=20){ const short=d.kind==="chain"?d.labels[i].replace("quality ",""):d.kind==="grid"?"":d.labels[i];
+        if(short){ const tx=el("text",{x,y:y+L.r+(i===ex.y?22:17),"text-anchor":"middle","font-size":12,fill:"#c9d6ee",stroke:"#0d1525","stroke-width":4,"paint-order":"stroke"},g); tx.textContent=short; } }
+    });
+    if(d.kind==="grid"&&d.rowLabels){ d.rowLabels.forEach((s,r)=>{ const t=el("text",{x:L.pts[r*d.cols][0]-L.r-8,y:L.pts[r*d.cols][1]+4,"text-anchor":"end","font-size":12,fill:"#9fb1d1"},svg); t.textContent=s; });
+      d.colLabels.forEach((s,c)=>{ const t=el("text",{x:L.pts[c][0],y:L.pts[c][1]-L.r-8,"text-anchor":"middle","font-size":11,fill:"#9fb1d1"},svg); t.textContent="★"+s; }); }
+  }
+
+  function drawScatter(d){
+    const svg=$("scatter"); svg.innerHTML=""; const all=d.scatter.concat(d.examples.map(e=>[e.x[0],e.x[1],e.y]));
+    const xs=all.map(p=>p[0]), ys=all.map(p=>p[1]), x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    const sx=v=>16+(v-x0)/(x1-x0)*288, sy=v=>304-(v-y0)/(y1-y0)*288;
+    d.scatter.forEach(([x,y,l])=>el("circle",{cx:sx(x),cy:sy(y),r:2.6,fill:`hsla(${Math.floor(l/d.cols)*32},70%,62%,.55)`},svg));
+    d.examples.forEach((e,i)=>{ const c=el("circle",{cx:sx(e.x[0]),cy:sy(e.x[1]),r:i===st.ex?7:6,fill:i===st.ex?"#ffd166":"none",stroke:"#ffd166","stroke-width":2,style:"cursor:pointer"},svg);
+      c.onclick=()=>{st.ex=i;render();}; const t=el("title",{},c); t.textContent=`test #${e.test_index} · ${e.why}`; });
+  }
+
+  const fmt=(v,n=3)=>v==null?"–":v.toFixed(n);
+  function render(){
+    const d=DATA.datasets[st.ds], ex=d.examples[st.ex];
+    $("dsNote").textContent=d.note+` Test accuracy (seed ${DATA.seed}): ${(d.test_accuracy*100).toFixed(1)} %.`;
+    [...$("base").children].forEach(b=>b.classList.toggle("on",b.dataset.k===st.base));
+    [...$("alpha").children].forEach(b=>b.classList.toggle("on",b.dataset.k===st.alpha));
+    $("ex").innerHTML=""; d.examples.forEach((e,i)=>{ const b=document.createElement("button"); b.className=i===st.ex?"on":"";
+      b.innerHTML=`<span>#${e.test_index} · true: ${d.labels[e.y]}</span><span class="tag">${e.why}</span>`; b.onclick=()=>{st.ex=i;render();}; $("ex").appendChild(b); });
+    const top=ex.probs.indexOf(Math.max(...ex.probs));
+    $("sample").innerHTML=`<span>Test index</span><span>${ex.test_index}</span><span>True label</span><span>${d.labels[ex.y]}</span>`+
+      `<span>Top-1</span><span>${d.labels[top]} (${(ex.probs[top]*100).toFixed(1)} %)</span><span>p(true)</span><span>${(ex.probs[ex.y]*100).toFixed(1)} %</span>`+
+      (ex.x?`<span>Features</span><span>(${ex.x[0]}, ${ex.x[1]})</span>`:"");
+    const isGrid2d=!!d.scatter; $("scatterPanel").style.display=isGrid2d?"":"none"; $("top").classList.toggle("nogrid",!isGrid2d);
+    if(isGrid2d) drawScatter(d);
+    const order=[...ex.probs.keys()].sort((a,b)=>ex.probs[b]-ex.probs[a]); const shown=d.n_nodes>15?order.slice(0,10):[...ex.probs.keys()];
+    $("probNote").textContent=d.n_nodes>15?"Top 10 of 100 labels.":"All labels.";
+    $("bars").innerHTML=shown.map(i=>`<div class="bar${i===ex.y?" true":""}"><span>${d.labels[i]}${i===ex.y?" ✓":""}</span><span class="t"><i style="width:${(ex.probs[i]/ex.probs[top]*100).toFixed(1)}%"></i></span><span>${(ex.probs[i]*100).toFixed(1)}%</span></div>`).join("");
+    $("viz").innerHTML="";
+    VARIANTS.forEach(v=>{ const m=v.k(st.base), s=ex.sets[m][st.alpha], cov=s.nodes.includes(ex.y);
+      const p=document.createElement("div"); p.innerHTML=`<h3 class="${v.ours?"ours":""}">${v.name}</h3><p class="small">${v.note}</p>`;
+      const svg=document.createElementNS(NS,"svg"); p.appendChild(svg); drawGraph(svg,d,ex,s);
+      p.insertAdjacentHTML("beforeend",`<div class="badges"><span class="b">|C| = ${s.nodes.length}</span><span class="b ${cov?"ok":"no"}">${cov?"covers y":"misses y"}</span><span class="b ${s.connected?"ok":"no"}">${s.connected?"connected":"disconnected"}</span><span class="b ${s.convex?"ok":"no"}">${s.convex?"convex":"not convex"}</span></div>`);
+      $("viz").appendChild(p); });
+    $("resTitle").textContent=`${d.title}, 1−α = ${(1-+st.alpha).toFixed(2)}`;
+    let h="<tr><th>Method</th><th>Coverage</th><th>Avg. size</th><th>Convex</th><th>Connected</th><th>G-AISL</th></tr>";
+    BASES.forEach(([b,bn])=>VARIANTS.forEach(v=>{ const m=v.k(b), r=(d.results[m]||{})[st.alpha]; if(!r) return;
+      h+=`<tr class="${b===st.base?"sel":""}"><td class="${v.ours?"ours":""}">${v.ours?`SCCP (${bn})`:v.name==="Base score"?bn:`${bn}+Hull`}</td><td>${fmt(r.coverage_mean)}</td><td>${fmt(r.avg_size_mean,2)}</td><td>${fmt(r.convexity_mean)}</td><td>${fmt(r.connectivity_mean)}</td><td>${fmt(r.g_aisl_mean_mean,2)}</td></tr>`; }));
+    $("res").innerHTML=h;
+  }
+  render();
+})();
+</script>
+</body>
+</html>

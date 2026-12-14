@@ -1,0 +1,80 @@
+{
+ "dataset": "runway",
+ "reference": "fuzzy_lac",
+ "alpha": 0.1,
+ "target_coverage": 0.8999168546535525,
+ "rows": {
+  "lac": {
+   "alpha": 0.09931321418992028,
+   "coverage": 0.8999168546535525,
+   "ps": 5.972079493778027,
+   "connectivity": 0.8335685751210301,
+   "convexity": 0.20231556131047956,
+   "in_grid": true
+  },
+  "aps": {
+   "alpha": 0.0990070593373532,
+   "coverage": 0.8999168546535525,
+   "ps": 6.055217599082557,
+   "connectivity": 0.8140065438247159,
+   "convexity": 0.1398801963118535,
+   "in_grid": true
+  },
+  "oaps": {
+   "alpha": 0.09840380707998314,
+   "coverage": 0.8999168546535525,
+   "ps": 6.055217017231445,
+   "connectivity": 1.0,
+   "convexity": 0.1648773086266122,
+   "in_grid": true
+  },
+  "lac_hull": {
+   "alpha": 0.1731966228981937,
+   "coverage": 0.8999168546535525,
+   "ps": 6.8631597278466305,
+   "connectivity": 1.0,
+   "convexity": 1.0,
+   "in_grid": true
+  },
+  "aps_hull": {
+   "alpha": 0.21345316343291376,
+   "coverage": 0.8999168546535525,
+   "ps": 6.459344012446744,
+   "connectivity": 1.0,
+   "convexity": 1.0,
+   "in_grid": true
+  },
+  "oaps_hull": {
+   "alpha": 0.17352017362642008,
+   "coverage": 0.8999168546535525,
+   "ps": 6.372281429290821,
+   "connectivity": 1.0,
+   "convexity": 1.0,
+   "in_grid": true
+  },
+  "fuzzy_lac": {
+   "alpha": 0.1,
+   "coverage": 0.8999168546535525,
+   "ps": 6.862690681819369,
+   "connectivity": 1.0,
+   "convexity": 1.0,
+   "in_grid": true
+  },
+  "fuzzy_aps": {
+   "alpha": 0.09888892573669468,
+   "coverage": 0.8999168546535525,
+   "ps": 6.459617572093071,
+   "connectivity": 1.0,
+   "convexity": 1.0,
+   "in_grid": true
+  },
+  "fuzzy_oaps": {
+   "alpha": 0.09887631030321492,
+   "coverage": 0.8999168546535525,
+   "ps": 6.378445042545906,
+   "connectivity": 1.0,
+   "convexity": 1.0,
+   "in_grid": true
+  }
+ }
+}

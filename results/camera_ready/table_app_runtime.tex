@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Runtime in seconds per seed for calibration and test at $1-\alpha=0.90$ (mean over 10 seeds; standard deviations below $0.03$\,s), measured sequentially on a single CPU core.}
+\label{tab:app_runtime}
+\setlength{\tabcolsep}{1.2mm}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Method} & \textbf{\textsc{2D Bimodal}} & \textbf{\textsc{GAZE}} & \textbf{\textsc{Wine}} & \textbf{\textsc{Runway}} \\
+\midrule
+LAC & 0.042 & 0.006 & 0.002 & 0.088 \\
+APS & 0.061 & 0.009 & 0.002 & 0.122 \\
+O-APS & 1.482 & 0.018 & 0.004 & 0.432 \\
+\midrule
+LAC+Hull & 0.046 & 0.007 & 0.002 & 0.092 \\
+APS+Hull & 0.067 & 0.010 & 0.003 & 0.126 \\
+O-APS+Hull & 1.494 & 0.019 & 0.004 & 0.440 \\
+\midrule
+SCCP (LAC) & 0.224 & 0.030 & 0.007 & 0.785 \\
+SCCP (APS) & 0.247 & 0.033 & 0.007 & 0.830 \\
+SCCP (O-APS) & 1.674 & 0.041 & 0.008 & 1.139 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,27 @@
+\begin{table}[t]
+\centering
+\caption{GAZE coverage at $1-\alpha=0.90$ under the driver-wise split used in the paper and under random re-splits of the same model outputs (mean $\pm$ std over 200 re-splits with the same calibration size).}
+\label{tab:gaze_control}
+\setlength{\tabcolsep}{1.2mm}
+\small
+\begin{tabular}{rrrcccc}
+\toprule
+ & & & \multicolumn{2}{c}{\textbf{LAC}} & \multicolumn{2}{c}{\textbf{SCCP (LAC)}} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Seed & $n_{\mathrm{cal}}$ & $n_{\mathrm{test}}$ & driver & random & driver & random \\
+\midrule
+42 & 907 & 1888 & 0.889 & 0.902 $\pm$ 0.012 & 0.886 & 0.902 $\pm$ 0.011 \\
+43 & 807 & 1162 & 0.802 & 0.901 $\pm$ 0.013 & 0.802 & 0.902 $\pm$ 0.012 \\
+44 & 1065 & 1389 & 0.813 & 0.900 $\pm$ 0.013 & 0.813 & 0.899 $\pm$ 0.013 \\
+45 & 451 & 1418 & 0.871 & 0.901 $\pm$ 0.015 & 0.871 & 0.902 $\pm$ 0.016 \\
+46 & 489 & 1836 & 0.915 & 0.901 $\pm$ 0.015 & 0.921 & 0.899 $\pm$ 0.016 \\
+47 & 1167 & 940 & 0.945 & 0.900 $\pm$ 0.013 & 0.943 & 0.900 $\pm$ 0.013 \\
+48 & 1485 & 802 & 0.928 & 0.901 $\pm$ 0.013 & 0.930 & 0.902 $\pm$ 0.014 \\
+49 & 928 & 1833 & 0.860 & 0.899 $\pm$ 0.012 & 0.860 & 0.902 $\pm$ 0.012 \\
+50 & 1278 & 798 & 0.851 & 0.901 $\pm$ 0.014 & 0.853 & 0.902 $\pm$ 0.014 \\
+51 & 1482 & 966 & 0.896 & 0.899 $\pm$ 0.012 & 0.894 & 0.901 $\pm$ 0.011 \\
+\midrule
+Mean & & & 0.877 & 0.900 & 0.877 & 0.901 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,26 @@
+\begin{table*}[t]
+\centering
+\caption{Label graphs that are neither trees nor grids: the 2D Bimodal model outputs with the label graph replaced by a triangular lattice (261 edges) and a king graph (342 edges), $1-\alpha=0.90$, mean over 10 seeds. In all 22500 closures per graph (three base scores, 7500 test samples), a single iteration of $T$ reached the fixed point. Mean time of the closure per sample: 1.3\,ms (triangular) and 1.4\,ms (king), with the generic implementation.}
+\label{tab:nongrid}
+\setlength{\tabcolsep}{1.3mm}
+\small
+\begin{tabular}{l cccc @{\hspace{4mm}} cccc}
+\toprule
+ & \multicolumn{4}{c}{\textit{Triangular lattice}} & \multicolumn{4}{c}{\textit{King graph}} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+\textbf{Method} & Cov. & PS $\downarrow$ & Con.\ $\uparrow$ & Conv.\ $\uparrow$ & Cov. & PS $\downarrow$ & Con.\ $\uparrow$ & Conv.\ $\uparrow$ \\
+\midrule
+LAC & 0.900 & 17.804 & 0.66 & 0.00 & 0.900 & 17.804 & 0.80 & 0.01 \\
+APS & 0.897 & 18.073 & 0.66 & 0.00 & 0.897 & 18.073 & 0.80 & 0.01 \\
+O-APS & 0.899 & 17.727 & 1.00 & 0.01 & 0.898 & 17.789 & 1.00 & 0.01 \\
+\midrule
+LAC+Hull & 0.968 & 26.102 & 1.00 & 1.00 & 0.965 & 26.425 & 1.00 & 1.00 \\
+APS+Hull & 0.968 & 26.799 & 1.00 & 1.00 & 0.966 & 27.062 & 1.00 & 1.00 \\
+O-APS+Hull & 0.959 & 24.376 & 1.00 & 1.00 & 0.961 & 25.636 & 1.00 & 1.00 \\
+\midrule
+SCCP (LAC) & 0.909 & 18.819 & 1.00 & 1.00 & 0.904 & 18.484 & 1.00 & 1.00 \\
+SCCP (APS) & 0.902 & 19.617 & 1.00 & 1.00 & 0.903 & 19.686 & 1.00 & 1.00 \\
+SCCP (O-APS) & 0.904 & 18.659 & 1.00 & 1.00 & 0.906 & 19.136 & 1.00 & 1.00 \\
+\bottomrule
+\end{tabular}
+\end{table*}

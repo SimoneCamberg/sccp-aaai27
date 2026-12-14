@@ -1,0 +1,56 @@
+\begin{table}[t]
+\centering
+\caption{Comparison at matched coverage (mean over 10 seeds). For each method, $\alpha'$ is chosen such that its mean empirical coverage equals that of SCCP (LAC) at $\alpha=0.1$ (linear interpolation over $\alpha'\in[0.02,0.30]$, step $0.01$). Pairs X+Hull / SCCP (X) coincide up to interpolation error; the hull baselines need $\alpha'\approx 0.17$--$0.24$ on 2D Bimodal and Runway, SCCP stays at $\alpha'\approx 0.1$.}
+\label{tab:matched}
+\setlength{\tabcolsep}{1.2mm}
+\small
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Method} & $\alpha'$ & \textbf{PS $\downarrow$} & \textbf{Con.\ $\uparrow$} & \textbf{Conv.\ $\uparrow$} \\
+\midrule
+\multicolumn{5}{l}{\textit{2D Bimodal} (matched coverage 0.9067)} \\ \midrule
+LAC & 0.093 & 18.377 & 0.5437 & 0.0005 \\
+APS & 0.090 & 18.781 & 0.5276 & 0.0011 \\
+O-APS & 0.093 & 18.077 & 1.0000 & 0.0025 \\
+LAC+Hull & 0.229 & 19.291 & 1.0000 & 1.0000 \\
+APS+Hull & 0.236 & 20.410 & 1.0000 & 1.0000 \\
+O-APS+Hull & 0.209 & 19.193 & 1.0000 & 1.0000 \\
+SCCP (LAC) & 0.100 & 19.453 & 1.0000 & 1.0000 \\
+SCCP (APS) & 0.097 & 20.596 & 1.0000 & 1.0000 \\
+SCCP (O-APS) & 0.098 & 19.202 & 1.0000 & 1.0000 \\
+\midrule
+\multicolumn{5}{l}{\textit{GAZE} (matched coverage 0.8773)} \\ \midrule
+LAC & 0.100 & 1.115 & 0.9726 & 0.9716 \\
+APS & 0.110 & 2.850 & 0.6691 & 0.5695 \\
+O-APS & 0.110 & 3.656 & 1.0000 & 0.7695 \\
+LAC+Hull & 0.101 & 1.159 & 1.0000 & 1.0000 \\
+APS+Hull & 0.114 & 3.506 & 1.0000 & 1.0000 \\
+O-APS+Hull & 0.112 & 3.899 & 1.0000 & 1.0000 \\
+SCCP (LAC) & 0.100 & 1.157 & 1.0000 & 1.0000 \\
+SCCP (APS) & 0.109 & 3.515 & 1.0000 & 1.0000 \\
+SCCP (O-APS) & 0.109 & 3.904 & 1.0000 & 1.0000 \\
+\midrule
+\multicolumn{5}{l}{\textit{Wine Quality} (matched coverage 0.8983)} \\ \midrule
+LAC & 0.096 & 2.248 & 0.9766 & 0.9766 \\
+APS & 0.105 & 2.441 & 0.9541 & 0.9541 \\
+O-APS & 0.104 & 2.391 & 1.0000 & 1.0000 \\
+LAC+Hull & 0.104 & 2.214 & 1.0000 & 1.0000 \\
+APS+Hull & 0.114 & 2.386 & 1.0000 & 1.0000 \\
+O-APS+Hull & 0.104 & 2.391 & 1.0000 & 1.0000 \\
+SCCP (LAC) & 0.100 & 2.209 & 1.0000 & 1.0000 \\
+SCCP (APS) & 0.103 & 2.385 & 1.0000 & 1.0000 \\
+SCCP (O-APS) & 0.104 & 2.391 & 1.0000 & 1.0000 \\
+\midrule
+\multicolumn{5}{l}{\textit{Runway} (matched coverage 0.8999)} \\ \midrule
+LAC & 0.099 & 5.972 & 0.8336 & 0.2023 \\
+APS & 0.099 & 6.055 & 0.8140 & 0.1399 \\
+O-APS & 0.098 & 6.055 & 1.0000 & 0.1649 \\
+LAC+Hull & 0.173 & 6.863 & 1.0000 & 1.0000 \\
+APS+Hull & 0.213 & 6.459 & 1.0000 & 1.0000 \\
+O-APS+Hull & 0.174 & 6.372 & 1.0000 & 1.0000 \\
+SCCP (LAC) & 0.100 & 6.863 & 1.0000 & 1.0000 \\
+SCCP (APS) & 0.099 & 6.460 & 1.0000 & 1.0000 \\
+SCCP (O-APS) & 0.099 & 6.378 & 1.0000 & 1.0000 \\
+\bottomrule
+\end{tabular}
+\end{table}

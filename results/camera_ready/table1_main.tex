@@ -1,0 +1,26 @@
+\begin{table*}[t]
+\centering
+\caption{Results at $1-\alpha=0.90$ (mean over 10 seeds; standard deviations in App.~\ref{app:results}). +Hull: geodesic hull after calibration. SCCP (base): closure of the base score before calibration, which equals hull-then-recalibrate (Prop.~\ref{prop:levelset-main}). Con.\ and Conv.: fractions of connected and geodesically convex sets. Bold: smallest PS among convex methods.}
+\label{tab:results}
+\setlength{\tabcolsep}{1.3mm}
+\small
+\begin{tabular}{l cccc @{\hspace{4mm}} cccc @{\hspace{4mm}} cccc}
+\toprule
+ & \multicolumn{4}{c}{\textit{2D Bimodal}} & \multicolumn{4}{c}{\textit{GAZE}} & \multicolumn{4}{c}{\textit{Runway}} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}
+\textbf{Method} & Cov. & PS $\downarrow$ & Con.\ $\uparrow$ & Conv.\ $\uparrow$ & Cov. & PS $\downarrow$ & Con.\ $\uparrow$ & Conv.\ $\uparrow$ & Cov. & PS $\downarrow$ & Con.\ $\uparrow$ & Conv.\ $\uparrow$ \\
+\midrule
+LAC & 0.900 & 17.804 & 0.55 & 0.00 & 0.877 & 1.114 & 0.97 & 0.97 & 0.899 & 5.956 & 0.83 & 0.20 \\
+APS & 0.897 & 18.073 & 0.54 & 0.00 & 0.889 & 2.958 & 0.65 & 0.55 & 0.899 & 6.027 & 0.81 & 0.14 \\
+O-APS & 0.898 & 17.541 & 1.00 & 0.00 & 0.885 & 3.746 & 1.00 & 0.77 & 0.898 & 6.011 & 1.00 & 0.17 \\
+\midrule
+LAC+Hull & 0.978 & 29.426 & 1.00 & 1.00 & 0.878 & 1.164 & 1.00 & 1.00 & 0.950 & 8.138 & 1.00 & 1.00 \\
+APS+Hull & 0.979 & 30.320 & 1.00 & 1.00 & 0.893 & 3.685 & 1.00 & 1.00 & 0.955 & 8.427 & 1.00 & 1.00 \\
+O-APS+Hull & 0.969 & 27.086 & 1.00 & 1.00 & 0.887 & 4.015 & 1.00 & 1.00 & 0.948 & 7.914 & 1.00 & 1.00 \\
+\midrule
+SCCP (LAC) & 0.907 & 19.453 & 1.00 & 1.00 & 0.877 & \textbf{1.157} & 1.00 & 1.00 & 0.900 & 6.863 & 1.00 & 1.00 \\
+SCCP (APS) & 0.904 & 20.381 & 1.00 & 1.00 & 0.890 & 3.636 & 1.00 & 1.00 & 0.899 & 6.434 & 1.00 & 1.00 \\
+SCCP (O-APS) & 0.904 & \textbf{19.042} & 1.00 & 1.00 & 0.886 & 3.998 & 1.00 & 1.00 & 0.899 & \textbf{6.353} & 1.00 & 1.00 \\
+\bottomrule
+\end{tabular}
+\end{table*}
