@@ -34,7 +34,7 @@ META = {
     "gaze": dict(
         title="GAZE (driver gaze zones)", kind="custom",
         labels=["right shoulder", "right mirror", "inner mirror", "left mirror",
-                "left shoulder", "front", "center console", "speedometer"],
+                "left shoulder", "windshield", "center console", "speedometer"],
         # positions of v1..v8 in Figure 1 of the paper (paper/fig1_graph_on_cabin.svg), as
         # fractions of the cabin image; class index <- figure node: 0<-v6, 1<-v5, 2<-v4,
         # 3<-v1, 4<-v2, 5<-v3, 6<-v7, 7<-v8 (identical graph topology)
